@@ -80,10 +80,40 @@ add constraint fk_sprint
 foreign key(sprint)
 references sprint(id_sprintu) on delete set null;
 
-insert into sprint(numer_sprintu,data_rozpoczecia,data_skonczenia)
+insert into sprint(numer_sprintu,data_rozpoczecia,data_zakonczenia)
 values
 ('1','2026-07-08','2026-07-09'),
-('2','','');
+('2','2026-08-06','2026-12-12');
+
+create table status(
+id_statusu int primary key auto_increment,
+nazwa_statusu varchar(20)
+);
+insert into status(nazwa_statusu)
+values('status1'),
+('status2'),
+('status3');
+
+create table zadanie_has_status(
+id_zdarzenia int primary key auto_increment,
+id_zadania int,
+foreign key(id_zadania)
+references zadanie(id_zadania));
+
+alter table zadanie_has_status
+add id_statusu int,
+add constraint fkstatusu
+foreign key(id_statusu)
+references status(id_statusu);
+
+alter table zadanie_has_status
+add data_zdarzenia datetime default(current_timestamp());
+
+insert into zadanie_has_status(id_zadania,id_statusu)
+values(1,2),(2,3);
+
+
+delete from projekt where id_projekt = 1;
 
 
  
