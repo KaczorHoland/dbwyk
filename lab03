@@ -1,0 +1,147 @@
+
+create table pracownik (
+id_pracownika int auto_increment primary key,
+imie varchar(40) not null,
+nazwisko varchar(60) not null,
+data_urodzenia date not null
+);
+
+insert into pracownik (imie, nazwisko, data_urodzenia)
+values
+('jan', 'kowalski', '1990-05-12'),
+('anna', 'nowak', '1995-08-20'),
+('piotr', 'wisniewski', '1988-02-15');
+
+update pracownik
+set data_urodzenia = '1991-06-10'
+where id_pracownika = 1;
+
+create table zadanie (
+id_zadania int auto_increment primary key,
+nazwa_zadania varchar(150) not null,
+priorytet enum('normalny', 'wysoki', 'niski'),
+opis text null,
+id_pracownika int null,
+constraint fk_zadanie_pracownik
+foreign key (id_pracownika)
+references pracownik(id_pracownika)
+on delete set null
+);
+
+alter table zadanie
+modify priorytet enum('normalny', 'wysoki', 'niski')
+default 'normalny';
+
+insert into zadanie (nazwa_zadania, priorytet, opis, id_pracownika)
+values
+('przygotowanie raportu', 'wysoki', 'raport miesieczny', 1),
+('aktualizacja dokumentacji', 'normalny', 'dokumentacja projektu', 2),
+('testowanie aplikacji', 'niski', 'testy funkcjonalne', 3);
+
+create table projekt (
+id_projektu int auto_increment primary key,
+nazwa_projektu varchar(150),
+data_rozpoczecia date,
+data_zakonczenia date null
+);
+
+alter table projekt
+add column id_menadzera int;
+
+alter table projekt
+add constraint fk_projekt_menadzer
+foreign key (id_menadzera)
+references pracownik(id_pracownika);
+
+insert into projekt
+(nazwa_projektu, data_rozpoczecia, data_zakonczenia, id_menadzera)
+values
+('projekt a', '2025-01-01', '2025-06-30', 1),
+('projekt b', '2025-02-01', null, 2);
+
+alter table zadanie
+add column id_projektu int;
+
+alter table zadanie
+add constraint fk_zadanie_projekt
+foreign key (id_projektu)
+references projekt(id_projektu)
+on delete cascade;
+
+update zadanie
+set id_projektu = 1
+where id_zadania = 1;
+
+update zadanie
+set id_projektu = 2
+where id_zadania in (2, 3);
+
+create table sprint (
+id_sprintu int auto_increment primary key,
+numer_sprintu int unsigned,
+data_rozpoczecia date,
+data_zakonczenia date
+);
+
+alter table zadanie
+add column id_sprintu int null;
+
+alter table zadanie
+add constraint fk_zadanie_sprint
+foreign key (id_sprintu)
+references sprint(id_sprintu)
+on delete set null;
+
+insert into sprint
+(numer_sprintu, data_rozpoczecia, data_zakonczenia)
+values
+(1, '2025-03-01', '2025-03-14');
+
+update zadanie
+set id_sprintu = 1
+where id_zadania in (2, 3);
+
+create table status (
+id_statusu int auto_increment primary key,
+nazwa_statusu varchar(20)
+);
+
+insert into status (nazwa_statusu)
+values
+('nowe'),
+('w trakcie'),
+('zakonczone');
+
+create table zadanie_has_status (
+id_zdarzenia int auto_increment primary key,
+id_zadania int,
+id_statusu int,
+data_zdarzenia datetime default current_timestamp,
+foreign key (id_zadania)
+references zadanie(id_zadania)
+on delete cascade,
+foreign key (id_statusu)
+references status(id_statusu)
+);
+
+insert into zadanie_has_status
+(id_zadania, id_statusu)
+values
+(1, 1),
+(2, 2),
+(3, 3);
+
+delete from projekt
+where id_projektu = 1;
+
+select *
+from zadanie;
+
+select *
+from zadanie_has_status;
+
+alter table zadanie
+drop foreign key fk_zadanie_sprint;
+
+drop table sprint;
+
