@@ -1,0 +1,95 @@
+alter table zadanie
+drop foreign key fk_zadanie_pracownik;
+
+alter table projekt
+drop foreign key fk_projekt_menadzer;
+
+alter table pracownik
+modify id_pracownika int not null;
+
+alter table pracownik
+drop primary key;
+
+alter table pracownik
+add primary key (id_pracownika);
+
+alter table pracownik
+modify id_pracownika int not null auto_increment;
+
+alter table zadanie
+add constraint fk_zadanie_pracownik
+foreign key (id_pracownika)
+references pracownik(id_pracownika)
+on delete set null;
+
+alter table projekt
+add constraint fk_projekt_menadzer
+foreign key (id_menadzera)
+references pracownik(id_pracownika);
+
+alter table zadanie
+add column godziny_szacowane int default 8;
+
+update zadanie
+set godziny_szacowane = 4
+where id_zadania = 2;
+
+update zadanie
+set godziny_szacowane = 12
+where id_zadania = 3;
+
+update zadanie
+set godziny_szacowane = 16
+where id_zadania = 3;
+
+alter table zadanie
+alter column godziny_szacowane set default 6;
+
+insert into zadanie
+(nazwa_zadania, priorytet, opis, id_pracownika, id_projektu)
+values
+('zadanie testowe', 'normalny', 'test wartosci domyslnej', 1, null);
+
+select *
+from zadanie
+where nazwa_zadania = 'zadanie testowe';
+
+delete from zadanie
+where nazwa_zadania = 'zadanie testowe';
+
+alter table projekt
+add column opis_kratki varchar(50) null;
+
+alter table projekt
+modify opis_kratki varchar(200) null;
+
+update projekt
+set opis_kratki = 'mvp'
+where id_projektu = 2;
+
+update projekt
+set opis_kratki = 'pilne wdrozenie'
+where id_projektu = 3;
+
+alter table projekt
+drop column opis_kratki;
+
+alter table zadanie
+drop foreign key fk_zadanie_projekt;
+
+alter table zadanie
+add constraint fk_zadanie_projekt
+foreign key (id_projektu)
+references projekt(id_projektu)
+on delete set null;
+
+delete from projekt
+where id_projektu = 2;
+
+select *
+from zadanie;
+
+select *
+from zadanie
+where id_projektu is null;
+
