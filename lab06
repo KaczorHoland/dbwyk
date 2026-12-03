@@ -1,0 +1,82 @@
+select avg(wynagrodzenie) from pracownicy_firmy;
+
+select pozycja_id, avg(wynagrodzenie) as srednia_pensja, count(*) as liczba_pracownikow
+from pracownicy_firmy
+group by pozycja_id;
+
+select departament_id, avg(year(curdate()) - year(data_urodzenia)) as srednia_wieku
+from pracownicy_firmy
+group by departament_id;
+
+select departament_id, sum(wynagrodzenie) as laczna_pensja
+from pracownicy_firmy
+group by departament_id
+order by laczna_pensja desc;
+
+select departament_id, avg(wynagrodzenie) as srednia_pensja
+from pracownicy_firmy
+group by departament_id
+having count(*) >=3 and avg(wynagrodzenie) >3000;
+
+select departament_id, count(distinct wynagrodzenie) as unikalne_pensje
+from pracownicy_firmy
+group by departament_id
+having count(*) >4
+order by unikalne_pensje asc;
+
+create table departamenty as
+select * 
+from company_2025.DEPARTMENT;
+
+create table stanowiska as 
+select * 
+from company_2025.JOB_POSITION;
+
+select d.DEPARTMENT_NAME, count(p.departament_id) as liczba_pracownikow
+from departamenty as d
+join pracownicy_firmy as p on d.DEPARTMENT_ID = p.departament_id
+group by d.DEPARTMENT_ID, d.DEPARTMENT_NAME;
+
+select d.DEPARTMENT_NAME, group_concat(concat(p.imie, ' ', p.nazwisko) separator ', ') as pracownicy
+from departamenty d
+join pracownicy_firmy p on d.DEPARTMENT_ID = p.departament_id
+group by d.DEPARTMENT_ID, d.DEPARTMENT_NAME;
+
+select p.nazwisko, s.POSITION_NAME
+from pracownicy_firmy p
+join stanowiska s on p.pozycja_id = s.JOB_POSITION_ID
+where year(p.data_urodzenia) between 1990 and 1999;
+
+select imie, nazwisko
+from pracownicy_firmy
+where pozycja_id = (
+select JOB_POSITION_ID
+from stanowiska
+where POSITION_NAME = 'magazynier')
+order by data_urodzenia desc
+limit 5; 
+
+select k1.skrocona_nazwa, k2.skrocona_nazwa
+from klienci k1
+join klienci k2 on k2.id_klienta= k1.id_klienta;
+
+select s.POSITION_NAME, avg(p.wynagrodzenie) as srednia_pensja
+from pracownicy_firmy p
+join departamenty d on p.departament_id = d.DEPARTMENT_ID
+join stanowiska s on p.pozycja_id = s.JOB_POSITION_ID
+where d.DEPARTMENT_NAME not in ('IT', "HR")
+group by s.JOB_POSITION_ID, s.POSITION_NAME
+having count(*) >3;
+
+select s.POSITION_NAME, p.imie, p.nazwisko, p.data_urodzenia, d.DEPARTMENT_NAME
+from pracownicy_firmy p
+join stanowiska s on p.pozycja_id = s.JOB_POSITION_ID
+join departamenty d on p.departament_id = d.DEPARTMENT_ID
+where p.data_urodzenia = (
+select min(p2.data_urodzenia)
+from pracownicy_firmy p2
+where p2.pozycja_id = p.pozycja_id)
+or p.data_urodzenia= (
+select max(p3.data_urodzenia)
+from pracownicy_firmy p3
+where p3.pozycja_id = p.pozycja_id);
