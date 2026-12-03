@@ -1,0 +1,1 @@
+Lubię wrzucać masowo wszystko na raz wiec jak czegoś nie ma to pewnie dorzuce.
