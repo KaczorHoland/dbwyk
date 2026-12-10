@@ -1,0 +1,137 @@
+create table inwentarz as
+select *
+from company_2025.INVENTORY;
+
+create table adresy as
+select *
+from company_2025.CLIENT_ADDRESS;
+
+create table produkty as
+select *
+from company_2025.PRODUCT;
+
+create table kategorie as
+select *
+from company_2025.CATEGORY;
+
+create table jednostki_miary as
+select *
+from company_2025.UNIT_OF_MEASUREMENT;
+
+
+
+create table pozycje_zamowienia as
+select *
+from company_2025.ORDER_POSITION;
+
+create table status_zamowienia as
+select *
+from company_2025.ORDER_STATUS;
+
+alter table pracownicy_firmy add id int auto_increment primary key first;
+alter table zamowienia add id_pracownika int;
+
+update zamowienia
+set id_pracownika = (select id from pracownicy_firmy order by rand() limit 1);
+
+
+select k.*
+from klienci k
+left join zamowienia z on z.id_klienta = k.id_klienta
+where z.id_zamowienia is null;
+
+select *
+from klienci
+where id_klienta not in (select id_klienta from zamowienia where id_klienta is not null);
+
+select j.unit_name
+from inwentarz i
+right join jednostki_miary j on j.UNIT_ID = i.unit_id
+where i.unit_id is null;
+
+select p.product_name,
+avg(pz.sell_price - p.purchase_price) as srednia_roznica
+from pozycje_zamowienia pz
+join produkty p on p.product_id = pz.product_id
+group by p.product_id, p.product_name
+order by srednia_roznica desc;
+
+
+select distinct d.DEPARTMENT_NAME
+from zamowienia z
+join pracownicy_firmy pr on pr.id = z.id_pracownika
+join departamenty d on d.department_id = pr.departament_id;
+
+select d.DEPARTMENT_NAME as departament,
+sum(pz.amount * pz.sell_price) as wartosc_zamowien
+from zamowienia z
+join pozycje_zamowienia pz on pz.order_id = z.id_zamowienia
+join pracownicy_firmy pr on pr.id = z.id_pracownika
+join departamenty d on d.department_id = pr.departament_id
+group by d.department_name;
+
+select d.department_name as departament,
+s.status_name as status,
+sum(pz.amount * pz.sell_price) as wartosc_zamowien
+from zamowienia z
+join pozycje_zamowienia pz on pz.order_id = z.id_zamowienia
+join pracownicy_firmy pr on pr.id = z.id_pracownika
+join departamenty d on d.department_id = pr.departament_id
+join status_zamowienia s on s.status_id = z.status_zamowienia
+group by d.department_name, s.status_name;
+
+
+select concat(product_name, ' (', description, ')') as pelna_nazwa
+from produkty;
+
+select concat_ws(',', product_id, product_name, description, purchase_price, category_id) as produkt
+from produkty;
+
+select d.department_name as dzial,
+group_concat(concat(pr.imie, ' ', pr.nazwisko) separator ', ') as pracownicy
+from departamenty d
+join pracownicy_firmy pr on pr.departament_id = d.department_id
+group by d.department_name;
+
+select k.category_name as kategoria,
+group_concat(p.product_name separator ', ') as niesprzedane_produkty
+from kategorie k
+join produkty p on p.category_id = k.category_id
+left join pozycje_zamowienia pz on pz.product_id = p.product_id
+where pz.product_id is null
+group by k.category_name;
+
+
+select id_zamowienia as numer_zamowienia,
+if(status_zamowienia in (3, 4, 7, 10), 'Zakończone', 'Inny') as stan
+from zamowienia;
+
+select p.product_name,
+case
+when i.amount = 0 then 'Brak'
+when i.amount > 0 and i.amount < 10 then 'Mała ilość'
+when i.amount > 9 and i.amount <= 30 then 'Średnia ilość'
+when i.amount > 30 then 'Duża ilość'
+end as dostepnosc
+from produkty p
+join inwentarz i on i.product_id = p.product_id;
+
+select ifnull(nip, 'Klient indywidualny') as nip
+from klienci;
+
+
+select city,
+substr(postal_code, 1, 2) as kod_2
+from adresy;
+
+select city,
+group_concat(distinct substr(postal_code, 1, 2) separator ', ') as kody_2
+from adresy
+group by city;
+
+select left(s, char_length(s) - locate(' ', reverse(s))) as ulica
+from (
+select trim(substr(street, locate('.', street) + 1)) as s
+from adresy
+) t
+order by ulica;
